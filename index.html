@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pendaftaran Kunjungan Industri</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e293b;
+      --accent-1: #0ea5e9;
+      --accent-2: #14b8a6;
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --soft: #f1f5f9;
+      --err-bg: #fef2f2;
+      --err-tx: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(14, 165, 233, 0.32), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(20, 184, 166, 0.28), transparent 40%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      padding: 24px 14px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+    }
+
+    .hero {
+      padding: 26px 24px 22px;
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hero h1 { margin: 12px 0 6px; font-size: 22px; line-height: 1.25; }
+    .hero p { margin: 0; font-size: 14px; opacity: 0.92; line-height: 1.45; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .step {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      opacity: 0.72;
+      transition: 0.2s ease;
+    }
+
+    .step.active { background: #fff; color: #0f766e; opacity: 1; }
+
+    .body { padding: 22px 24px 26px; }
+    .group { margin-bottom: 16px; }
+
+    label.field {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.16);
+    }
+
+    select:disabled, input:disabled { background: var(--soft); color: #94a3b8; }
+
+    .meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+    .summary {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    details.size-guide {
+      margin-top: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 8px 12px;
+    }
+
+    details.size-guide summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .size-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+
+    .size-table th, .size-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .size-table tr:last-child td { border-bottom: 0; }
+
+    .statement {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--soft);
+      border: 1.5px solid var(--line);
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s ease;
+    }
+
+    .statement.checked { background: #f0fdfa; border-color: var(--accent-2); }
+
+    .statement input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 2px 0 0;
+      accent-color: #0d9488;
+      flex: 0 0 auto;
+    }
+
+    .statement span { font-size: 13px; line-height: 1.48; color: #1e293b; }
+
+    button.submit {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button.submit:hover:not(:disabled) { transform: translateY(-1px); }
+    button.submit:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      background: var(--err-bg);
+      color: var(--err-tx);
+    }
+
+    .alert.show { display: block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 28px 65px rgba(2, 6, 23, 0.45);
+      animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .check-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 800;
+    }
+
+    .modal h2 { margin: 0 0 6px; font-size: 20px; }
+    .modal p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+
+    .receipt {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+    }
+
+    .receipt-row:last-child { border-bottom: 0; }
+    .receipt-row span { color: var(--muted); }
+    .receipt-row strong {
+      text-align: right;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .modal button {
+      width: 100%;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="hero">
+      <span class="badge">Kunjungan Industri</span>
+      <h1>Formulir Pendaftaran Peserta</h1>
+      <p>Pilih jurusan lalu kelas agar daftar nama tersaring otomatis sesuai data sekolah.</p>
+      <div class="steps">
+        <div class="step active" id="s1">1. Jurusan</div>
+        <div class="step" id="s2">2. Kelas</div>
+        <div class="step" id="s3">3. Konfirmasi</div>
+      </div>
+    </header>
+
+    <section class="body">
+      <div class="meta" id="infoJadwal" style="margin:0 0 14px; font-weight:600;"></div>
+
+      <div class="group">
+        <label class="field" for="jurusan">Jurusan</label>
+        <select id="jurusan"><option value="">Memuat data...</option></select>
+      </div>
+
+      <div class="group">
+        <label class="field" for="kelas">Kelas</label>
+        <select id="kelas" disabled><option value="">Pilih jurusan dulu</option></select>
+        <div class="meta" id="infoKelas"></div>
+      </div>
+
+      <div class="group">
+        <label class="field" for="siswa">Nama Siswa</label>
+        <select id="siswa" disabled><option value="">Pilih kelas dulu</option></select>
+      </div>
+
+      <div class="summary" id="ringkasan"></div>
+
+      <div class="group">
+        <label class="field" for="ukuranKaos">Ukuran Kaos</label>
+        <select id="ukuranKaos" disabled>
+          <option value="">-- Pilih ukuran kaos --</option>
+          <option value="XS">XS (L 43 &times; P 62 cm)</option>
+          <option value="S">S (L 45 &times; P 66 cm)</option>
+          <option value="M">M (L 47 &times; P 68 cm)</option>
+          <option value="L">L (L 50 &times; P 71 cm)</option>
+          <option value="XL">XL (L 53 &times; P 74 cm)</option>
+          <option value="2XL">2XL (L 55 &times; P 76 cm)</option>
+          <option value="3XL">3XL (L 58 &times; P 79 cm)</option>
+          <option value="4XL">4XL (L 61 &times; P 80 cm)</option>
+          <option value="5XL">5XL (L 64 &times; P 84 cm)</option>
+        </select>
+        <details class="size-guide">
+          <summary>Lihat panduan ukuran (L &times; P dalam cm)</summary>
+          <table class="size-table">
+            <thead><tr><th>Size</th><th>L (cm)</th><th>P (cm)</th></tr></thead>
+            <tbody>
+              <tr><td>XS</td><td>43</td><td>62</td></tr>
+              <tr><td>S</td><td>45</td><td>66</td></tr>
+              <tr><td>M</td><td>47</td><td>68</td></tr>
+              <tr><td>L</td><td>50</td><td>71</td></tr>
+              <tr><td>XL</td><td>53</td><td>74</td></tr>
+              <tr><td>2XL</td><td>55</td><td>76</td></tr>
+              <tr><td>3XL</td><td>58</td><td>79</td></tr>
+              <tr><td>4XL</td><td>61</td><td>80</td></tr>
+              <tr><td>5XL</td><td>64</td><td>84</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="group">
+        <label class="field" for="hp">No. WhatsApp Aktif</label>
+        <input id="hp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" disabled>
+      </div>
+
+      <label class="statement" id="boxPernyataan">
+        <input id="setuju" type="checkbox" disabled>
+        <span>
+          Saya menyatakan data di atas benar, mendaftar atas nama sendiri, dan bersedia mengikuti tata tertib kunjungan industri.
+        </span>
+      </label>
+
+      <button type="button" class="submit" id="kirim" disabled>Kirim Pendaftaran</button>
+      <div class="alert" id="alert"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="check-ring">&#10003;</div>
+      <h2 id="modalTitle">Berhasil Mendaftar</h2>
+      <p>Simpan tangkapan layar ini sebagai bukti pendaftaran.</p>
+      <div class="receipt">
+        <div class="receipt-row"><span>Nama</span><strong id="mNama">-</strong></div>
+        <div class="receipt-row"><span>Kelas</span><strong id="mKelas">-</strong></div>
+        <div class="receipt-row"><span>NIS</span><strong id="mNis">-</strong></div>
+        <div class="receipt-row"><span>Ukuran Kaos</span><strong id="mKaos">-</strong></div>
+        <div class="receipt-row"><span>Waktu Daftar</span><strong id="mWaktu">-</strong></div>
+      </div>
+      <button type="button" id="tutupModal">Selesai</button>
+    </div>
+  </div>
+
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbz1d6qPm5d7Vqn27DsVkLL9iCaHu26A83-Ts6Fmeh-bJySaW19gyp6j9UgTnSPx6hzhxQ/exec';
+    var tree = {};
+
+    var elJadwal = document.getElementById('infoJadwal');
+    var elJurusan = document.getElementById('jurusan');
+    var elKelas = document.getElementById('kelas');
+    var elSiswa = document.getElementById('siswa');
+    var elKaos = document.getElementById('ukuranKaos');
+    var elHp = document.getElementById('hp');
+    var elSetuju = document.getElementById('setuju');
+    var elBox = document.getElementById('boxPernyataan');
+    var elKirim = document.getElementById('kirim');
+    var elInfo = document.getElementById('infoKelas');
+    var elRingkasan = document.getElementById('ringkasan');
+    var elAlert = document.getElementById('alert');
+    var elModal = document.getElementById('modal');
+
+    function callApi(payload) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(function(res) {
+          return res.text();
+        })
+        .then(function(txt) {
+          var json;
+          try {
+            json = JSON.parse(txt);
+          } catch (e) {
+            throw new Error('Respons server bukan JSON. Pastikan API di-deploy dari akun @gmail.com dengan akses Siapa saja.');
+          }
+          if (!json.ok) {
+            throw new Error(json.error || 'Permintaan gagal.');
+          }
+          return json.data;
+        });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, function(m) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m];
+      });
+    }
+
+    function setSteps() {
+      document.getElementById('s1').classList.toggle('active', true);
+      document.getElementById('s2').classList.toggle('active', Boolean(elJurusan.value));
+      document.getElementById('s3').classList.toggle('active', Boolean(elSiswa.value));
+    }
+
+    function showError(text) {
+      elAlert.className = 'alert show';
+      elAlert.textContent = text;
+    }
+
+    function clearError() {
+      elAlert.className = 'alert';
+      elAlert.textContent = '';
+    }
+
+    function openModal(res) {
+      document.getElementById('mNama').textContent = res.nama;
+      document.getElementById('mKelas').textContent = res.kelas;
+      document.getElementById('mNis').textContent = res.nis;
+      document.getElementById('mKaos').textContent = res.ukuranKaos;
+      document.getElementById('mWaktu').textContent = res.waktuDaftar;
+      elModal.classList.add('open');
+    }
+
+    function syncSubmitState() {
+      elBox.classList.toggle('checked', elSetuju.checked);
+      elKirim.disabled = !(
+        elJurusan.value &&
+        elKelas.value &&
+        elSiswa.value &&
+        elKaos.value &&
+        elSetuju.checked
+      );
+    }
+
+    function setDetailEnabled(enabled) {
+      elKaos.disabled = !enabled;
+      elHp.disabled = !enabled;
+      elSetuju.disabled = !enabled;
+      if (!enabled) {
+        elKaos.value = '';
+        elSetuju.checked = false;
+      }
+    }
+
+    function applySchedule(schedule) {
+      if (!schedule) return true;
+      if (!schedule.open) {
+        elJadwal.textContent = schedule.reason;
+        elJadwal.style.color = '#991b1b';
+        elJurusan.disabled = true;
+        elKelas.disabled = true;
+        elSiswa.disabled = true;
+        setDetailEnabled(false);
+        elKirim.disabled = true;
+        return false;
+      }
+      elJurusan.disabled = false;
+      elJadwal.textContent = schedule.tutupText !== '-'
+        ? 'Batas pendaftaran: ' + schedule.tutupText
+        : '';
+      elJadwal.style.color = '#0f766e';
+      return true;
+    }
+
+    function renderKelas() {
+      var j = elJurusan.value;
+      var kelasList = j && tree[j]
+        ? Object.keys(tree[j]).sort(function(a, b) { return a.localeCompare(b, 'id'); })
+        : [];
+      elKelas.innerHTML = '<option value="">-- Pilih kelas --</option>';
+      kelasList.forEach(function(k) {
+        elKelas.add(new Option(k, k));
+      });
+      elKelas.disabled = kelasList.length === 0;
+      elInfo.textContent = '';
+      renderSiswa();
+    }
+
+    function renderSiswa() {
+      var j = elJurusan.value;
+      var k = elKelas.value;
+      var list = j && k && tree[j] && tree[j][k] ? tree[j][k] : [];
+
+      elSiswa.innerHTML = '<option value="">-- Pilih nama siswa --</option>';
+      var belum = 0;
+
+      list.forEach(function(item) {
+        var label = item.terdaftar
+          ? item.nis + ' - ' + item.nama + ' (Sudah daftar)'
+          : item.nis + ' - ' + item.nama;
+        var opt = new Option(label, item.nis);
+        opt.disabled = item.terdaftar;
+        if (!item.terdaftar) belum += 1;
+        elSiswa.add(opt);
+      });
+
+      elSiswa.disabled = list.length === 0;
+      elInfo.textContent = list.length
+        ? (list.length - belum) + ' sudah daftar | ' + belum + ' belum daftar'
+        : '';
+
+      elRingkasan.style.display = 'none';
+      setDetailEnabled(false);
+      setSteps();
+      syncSubmitState();
+    }
+
+    function loadData(keepSelection) {
+      var prevJ = keepSelection ? elJurusan.value : '';
+      var prevK = keepSelection ? elKelas.value : '';
+
+      callApi({ action: 'getFormData' })
+        .then(function(res) {
+          tree = res && res.tree ? res.tree : {};
+          if (!applySchedule(res && res.schedule)) return;
+
+          var jurusanList = Object.keys(tree).sort(function(a, b) {
+            return a.localeCompare(b, 'id');
+          });
+          elJurusan.innerHTML = '<option value="">-- Pilih jurusan --</option>';
+          jurusanList.forEach(function(j) {
+            elJurusan.add(new Option(j, j));
+          });
+
+          if (prevJ && tree[prevJ]) {
+            elJurusan.value = prevJ;
+            renderKelas();
+            if (prevK && tree[prevJ][prevK]) {
+              elKelas.value = prevK;
+              renderSiswa();
+            }
+          } else {
+            renderKelas();
+          }
+        })
+        .catch(function(err) {
+          showError((err && err.message) || 'Gagal memuat data siswa. Muat ulang halaman.');
+        });
+    }
+
+    elJurusan.addEventListener('change', function() {
+      clearError();
+      renderKelas();
+    });
+
+    elKelas.addEventListener('change', function() {
+      clearError();
+      renderSiswa();
+    });
+
+    elSiswa.addEventListener('change', function() {
+      clearError();
+      var j = elJurusan.value;
+      var k = elKelas.value;
+      var nis = elSiswa.value;
+      var list = j && k && tree[j] && tree[j][k] ? tree[j][k] : [];
+      var item = list.find(function(x) { return x.nis === nis; });
+
+      if (item) {
+        elRingkasan.innerHTML = '<strong>' + esc(item.nama) + '</strong><br>NIS ' + esc(item.nis) + ' | ' + esc(k) + ' (' + esc(j) + ')';
+        elRingkasan.style.display = 'block';
+        setDetailEnabled(true);
+      } else {
+        elRingkasan.style.display = 'none';
+        setDetailEnabled(false);
+      }
+
+      setSteps();
+      syncSubmitState();
+    });
+
+    elKaos.addEventListener('change', syncSubmitState);
+    elSetuju.addEventListener('change', syncSubmitState);
+    document.getElementById('tutupModal').addEventListener('click', function() {
+      elModal.classList.remove('open');
+    });
+
+    elKirim.addEventListener('click', function() {
+      clearError();
+      elKirim.disabled = true;
+      elKirim.textContent = 'Menyimpan...';
+
+      callApi({
+        action: 'simpanPendaftaran',
+        payload: {
+          jurusan: elJurusan.value,
+          kelas: elKelas.value,
+          nis: elSiswa.value,
+          ukuranKaos: elKaos.value,
+          hp: elHp.value,
+          setuju: elSetuju.checked
+        }
+      })
+        .then(function(res) {
+          openModal(res);
+          elHp.value = '';
+          elKaos.value = '';
+          elSetuju.checked = false;
+          elKirim.textContent = 'Kirim Pendaftaran';
+          loadData(true);
+        })
+        .catch(function(err) {
+          showError((err && err.message) || 'Terjadi kesalahan saat menyimpan.');
+          elKirim.textContent = 'Kirim Pendaftaran';
+          syncSubmitState();
+        });
+    });
+
+    loadData(false);
+  </script>
+</body>
+</html>
